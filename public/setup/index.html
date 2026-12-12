@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-default="light" data-bubble="off" class="admin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(function(d,l){try{var p=l.getItem("ld-theme")||d.dataset.default||"light";if(d.dataset.lock)p=d.dataset.lock;d.dataset.pref=p;d.dataset.theme=p==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;var z=l.getItem("ld-text");if(z)d.style.setProperty("--user-scale",z)}catch(e){d.dataset.theme="light"}})(document.documentElement,localStorage)</script>
+<title>First-time setup — LumenDeo.TV</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#012A47">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/admin-skin.css">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<script type="module" src="/setup/setup.js"></script>
+</head>
+<body class="admin">
+<div class="gate">
+  <aside class="gate-brand">
+    <img class="gate-logo" src="/img/logo-full.webp" alt="LumenDeo.TV" width="405" height="409">
+    <h2>Set up LumenDeo.TV</h2>
+    <p>Create the first Owner of the admin console. Everyone else is invited from Admin &gt; Team.</p>
+    <ul class="gate-points">
+      <li><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#key"/></svg>Needs the setup secret kept on the server</li>
+      <li><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#lock"/></svg>Switches itself off once it has run</li>
+      <li><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#shield"/></svg>Can stay off for good under Admin &gt; Security</li>
+    </ul>
+  </aside>
+  <main class="gate-main">
+    <div class="gate-card" data-card>
+      <h1>First-time setup</h1>
+      <p class="lede">Only needed once.</p>
+      <div data-note></div>
+      <form novalidate data-form hidden>
+        <div class="field"><label for="s-secret">Setup secret</label>
+          <div class="pw-wrap"><input class="input" id="s-secret" name="secret" type="password" autocomplete="off" spellcheck="false" required>
+          <button class="pw-toggle" type="button" data-eye="s-secret" aria-label="Show the setup secret"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#eye"/></svg></button></div>
+          <span class="hint">The SETUP_SECRET value set on the Worker. See SETUP.md.</span></div>
+        <div class="field"><label for="s-name">Your full name</label><input class="input" id="s-name" name="name" autocomplete="name" maxlength="80" required></div>
+        <div class="field"><label for="s-email">Email address</label><input class="input" id="s-email" name="email" type="email" autocomplete="username" inputmode="email" maxlength="190" required></div>
+        <div class="field"><label for="s-pass">Password</label>
+          <div class="pw-wrap"><input class="input" id="s-pass" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required aria-describedby="s-pass-hint">
+          <button class="pw-toggle" type="button" data-eye="s-pass" aria-label="Show the password"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#eye"/></svg></button></div>
+          <div class="pw-meter" data-meter data-score="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <span class="hint" id="s-pass-hint">10 or more characters, with upper and lower case letters and a number.</span></div>
+        <div class="field"><label for="s-pass2">Confirm password</label><input class="input" id="s-pass2" name="password2" type="password" autocomplete="new-password" maxlength="128" required></div>
+        <span class="field-error" role="alert" data-err></span>
+        <button class="btn btn--block" type="submit"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#shield"/></svg>Create the Owner</button>
+      </form>
+    </div>
+    <p class="gate-foot">Already set up? <a href="/admin/">Sign in to the admin</a></p>
+  </main>
+</div>
+</body>
+</html>

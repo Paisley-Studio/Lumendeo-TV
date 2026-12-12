@@ -1,0 +1,86 @@
+{
+  "quicksand": {
+    "file": "quicksand.woff2",
+    "weights": [
+      300,
+      700
+    ],
+    "sizeAdjust": 104.0,
+    "ascent": 96.15,
+    "descent": 24.04,
+    "lineGap": 0.0,
+    "tnum": false
+  },
+  "nunito": {
+    "file": "nunito.woff2",
+    "weights": [
+      200,
+      1000
+    ],
+    "sizeAdjust": 98.43,
+    "ascent": 102.71,
+    "descent": 35.86,
+    "lineGap": 0.0,
+    "tnum": false
+  },
+  "figtree": {
+    "file": "figtree.woff2",
+    "weights": [
+      300,
+      900
+    ],
+    "sizeAdjust": 100.36,
+    "ascent": 94.66,
+    "descent": 24.91,
+    "lineGap": 0.0,
+    "tnum": true
+  },
+  "outfit": {
+    "file": "outfit.woff2",
+    "weights": [
+      100,
+      900
+    ],
+    "sizeAdjust": 99.01,
+    "ascent": 101.0,
+    "descent": 26.26,
+    "lineGap": 0.0,
+    "tnum": true
+  },
+  "plus-jakarta-sans": {
+    "file": "plus-jakarta-sans.woff2",
+    "weights": [
+      200,
+      800
+    ],
+    "sizeAdjust": 104.25,
+    "ascent": 99.57,
+    "descent": 21.29,
+    "lineGap": 0.0,
+    "tnum": true
+  },
+  "lora": {
+    "file": "lora.woff2",
+    "weights": [
+      400,
+      700
+    ],
+    "sizeAdjust": 105.41,
+    "ascent": 95.44,
+    "descent": 25.99,
+    "lineGap": 0.0,
+    "tnum": true
+  },
+  "fraunces": {
+    "file": "fraunces.woff2",
+    "weights": [
+      100,
+      900
+    ],
+    "sizeAdjust": 115.38,
+    "ascent": 84.76,
+    "descent": 22.1,
+    "lineGap": 0.0,
+    "tnum": false
+  }
+}

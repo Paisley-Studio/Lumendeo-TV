@@ -1,0 +1,220 @@
+# Renders the LumenDeo TV commercial (motion-production/lumendeo-film) to MP4 and publishes it as a workflow artifact.
+#
+# Security:
+#  - Sparse checkout: the runner only receives motion-production/lumendeo-film, never the application or its config.
+#  - Read-only token, no repository secrets used, no network calls to production services.
+#  - Artifacts contain only the rendered MP4 files.
+#
+# Run it: GitHub > Actions > "Render LumenDeo film" > Run workflow.
+name: Render LumenDeo film
+
+on:
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: 'preview = 1920x1080 (one job). master = 3840x2160 (rendered in parallel chunks, then joined).'
+        type: choice
+        options: [preview, master]
+        default: preview
+      output_name:
+        description: 'File name for the MP4 (without .mp4)'
+        type: string
+        default: lumendeo-tv
+      chunks:
+        description: 'Master only: number of parallel render jobs (2-12)'
+        type: string
+        default: '8'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-lumendeo-${{ github.ref }}-${{ inputs.quality }}
+  cancel-in-progress: false
+
+env:
+  PROJECT: motion-production/lumendeo-film
+  REMOTION_GL: swangle           # software WebGL: GitHub-hosted runners have no GPU
+  NODE_VERSION: '22'
+
+jobs:
+  plan:
+    name: Validate and plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      total: ${{ steps.plan.outputs.total }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      name: ${{ steps.plan.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ${{ env.PROJECT }}
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.PROJECT }}/package-lock.json
+      - name: Install dependencies
+        working-directory: ${{ env.PROJECT }}
+        run: npm ci --no-audit --no-fund
+      - name: Validate project (types, assets, timing, no secrets)
+        working-directory: ${{ env.PROJECT }}
+        run: |
+          npx tsc --noEmit
+          node scripts/validate.mjs
+      - name: Plan chunks
+        id: plan
+        working-directory: ${{ env.PROJECT }}
+        env:
+          CHUNKS: ${{ inputs.chunks }}
+          QUALITY: ${{ inputs.quality }}
+          OUT_NAME: ${{ inputs.output_name }}
+        run: |
+          node -e '
+            const t = require("./src/data/timeline.json");
+            const total = t.totalFrames;
+            let n = process.env.QUALITY === "master" ? Math.min(12, Math.max(2, parseInt(process.env.CHUNKS, 10) || 8)) : 1;
+            const size = Math.ceil(total / n);
+            const m = [];
+            for (let i = 0; i < n; i++) { const a = i * size, b = Math.min(total - 1, (i + 1) * size - 1); if (a <= b) m.push({ index: i, start: a, end: b }); }
+            const name = (process.env.OUT_NAME || "lumendeo-tv").replace(/[^A-Za-z0-9._-]/g, "-").slice(0, 80) || "lumendeo-tv";
+            const fs = require("fs");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `total=${total}\nmatrix=${JSON.stringify({ include: m })}\nname=${name}\n`);
+            console.log(`${total} frames in ${m.length} job(s)`);
+          '
+
+  preview:
+    name: Render 1080p preview
+    needs: plan
+    if: inputs.quality == 'preview'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ${{ env.PROJECT }}
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.PROJECT }}/package-lock.json
+      - name: Install browser dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm1 libasound2t64 libxrandr2 libxkbcommon0 libxfixes3 libxcomposite1 libxdamage1 libpango-1.0-0 libcairo2 libcups2 fonts-liberation
+      - name: Install dependencies and Remotion's headless browser
+        working-directory: ${{ env.PROJECT }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+      - name: Render
+        working-directory: ${{ env.PROJECT }}
+        run: npx remotion render LumenDeoFilm "out/${{ needs.plan.outputs.name }}-1080p.mp4" --codec=h264 --crf=20 --audio-bitrate=320k --concurrency=4 --log=info
+      - name: Check output
+        working-directory: ${{ env.PROJECT }}
+        run: npx remotion ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate:format=duration -of compact "out/${{ needs.plan.outputs.name }}-1080p.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.plan.outputs.name }}-1080p
+          path: ${{ env.PROJECT }}/out/${{ needs.plan.outputs.name }}-1080p.mp4
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  master-chunk:
+    name: Render 4K chunk ${{ matrix.index }}
+    needs: plan
+    if: inputs.quality == 'master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ${{ env.PROJECT }}
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.PROJECT }}/package-lock.json
+      - name: Install browser dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm1 libasound2t64 libxrandr2 libxkbcommon0 libxfixes3 libxcomposite1 libxdamage1 libpango-1.0-0 libcairo2 libcups2 fonts-liberation
+      - name: Install dependencies and Remotion's headless browser
+        working-directory: ${{ env.PROJECT }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+      - name: Render frames ${{ matrix.start }}-${{ matrix.end }} (video only)
+        working-directory: ${{ env.PROJECT }}
+        run: npx remotion render LumenDeoFilm "out/chunk-${{ matrix.index }}.mp4" --frames=${{ matrix.start }}-${{ matrix.end }} --scale=2 --codec=h264 --crf=16 --x264-preset=slow --muted --concurrency=3 --log=info
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.index }}
+          path: ${{ env.PROJECT }}/out/chunk-${{ matrix.index }}.mp4
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+
+  master-assemble:
+    name: Join chunks, mix audio, publish 4K master
+    needs: [plan, master-chunk]
+    if: inputs.quality == 'master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ${{ env.PROJECT }}
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.PROJECT }}/package-lock.json
+      - name: Install dependencies
+        working-directory: ${{ env.PROJECT }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm1 libasound2t64 libxrandr2 libxkbcommon0 libxfixes3 libxcomposite1 libxdamage1 libpango-1.0-0 libcairo2 libcups2
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: ${{ env.PROJECT }}/out/chunks
+          merge-multiple: true
+      - name: Render the soundtrack (audio only)
+        working-directory: ${{ env.PROJECT }}
+        run: npx remotion render LumenDeoFilm out/soundtrack.m4a --codec=aac --audio-bitrate=320k --log=info
+      - name: Join video chunks losslessly and mux the soundtrack
+        working-directory: ${{ env.PROJECT }}
+        run: |
+          ls out/chunks/chunk-*.mp4 | sort -t- -k2 -n | sed "s|^|file '$PWD/|; s|$|'|" > out/chunks.txt
+          cat out/chunks.txt
+          npx remotion ffmpeg -y -f concat -safe 0 -i out/chunks.txt -c copy out/video-4k.mp4
+          npx remotion ffmpeg -y -i out/video-4k.mp4 -i out/soundtrack.m4a -map 0:v:0 -map 1:a:0 -c copy -shortest -movflags +faststart "out/${{ needs.plan.outputs.name }}-4k.mp4"
+      - name: Check output
+        working-directory: ${{ env.PROJECT }}
+        run: |
+          npx remotion ffprobe -v error -count_frames -show_entries stream=codec_type,width,height,nb_read_frames,r_frame_rate:format=duration -of compact "out/${{ needs.plan.outputs.name }}-4k.mp4"
+          frames=$(npx remotion ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "out/${{ needs.plan.outputs.name }}-4k.mp4")
+          echo "frames: $frames (expected ${{ needs.plan.outputs.total }})"
+          test "$frames" = "${{ needs.plan.outputs.total }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.plan.outputs.name }}-4k-master
+          path: ${{ env.PROJECT }}/out/${{ needs.plan.outputs.name }}-4k.mp4
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

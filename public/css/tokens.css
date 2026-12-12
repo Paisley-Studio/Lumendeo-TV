@@ -1,0 +1,129 @@
+/* Design tokens. The only file with raw colour values.
+   The Worker writes the published theme after this file as CSS variables,
+   so anything here is the shipped default. */
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("/fonts/quicksand.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+/* Size-matched local fallback so the swap does not shift layout (values from scripts/subset-fonts.py). */
+@font-face {
+  font-family: "Quicksand fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Roboto"), local("Liberation Sans");
+  size-adjust: 104%;
+  ascent-override: 96.15%;
+  descent-override: 24.04%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Colour — light */
+  --bg: #F5FEFE;
+  --surface: #FFFFFF;
+  --feature: #01294A;
+  --text: #01406D;
+  --text-soft: #2C6386;
+  --light: #FF7A0F;
+  --on-light: #01294A;
+  --control-line: #2C6386;
+  --focus: #01406D;
+  --good: #0B6B3A;
+  --bad: #B3261E;
+  /* Derived roles (not independently editable) */
+  --on-feature: #FFFFFF;
+  --on-feature-soft: #C9D3F0;
+  --secondary: var(--feature);
+  --on-secondary: #FFFFFF;
+  --hairline: color-mix(in srgb, var(--text) 14%, transparent);
+  --wash: color-mix(in srgb, var(--text) 6%, transparent);
+  --scrim: color-mix(in srgb, #001A2E 62%, transparent);
+  --logo: var(--text);
+  --shadow: color-mix(in srgb, #001A2E 45%, transparent);
+  --player-bg: #001A2E;
+  /* Charts and maps. Sequential = one hue, light to dark, evenly spaced in lightness. */
+  --seq-1: #D3DCF3; --seq-2: #97AEE3; --seq-3: #5C7ECB; --seq-4: #2A51AD; --seq-5: #002583;
+  --seq-none: #F1F3F8;
+  --chart-mark: #002583;
+  --chart-mark-soft: #97AEE3;
+  --chart-grid: color-mix(in srgb, #002583 10%, transparent);
+  --pulse: #FF7A0F;
+  --player-text: #F5FEFE;
+
+  /* Type */
+  --font-heading: "Quicksand", "Quicksand fallback", system-ui, sans-serif;
+  --font-body: "Quicksand", "Quicksand fallback", system-ui, sans-serif;
+  --text-scale: 1;          /* set by the admin for the whole site */
+  --user-scale: 1;          /* set by each visitor: 1, 1.15 or 1.3 */
+  --s: calc(var(--text-scale) * var(--user-scale));
+
+  /* Role sizes in rem: phone (320px) → desktop (1440px). Each role: size, weight, leading, tracking. */
+  --title-m: 2.75; --title-d: 8;    --title-w: 700; --title-lh: 0.94; --title-ls: -0.02em;
+  --h1-m: 2;      --h1-d: 3.5;      --h1-w: 700;    --h1-lh: 1.08;    --h1-ls: -0.01em;
+  --h2-m: 1.5;    --h2-d: 2.25;     --h2-w: 700;    --h2-lh: 1.15;    --h2-ls: -0.005em;
+  --body-m: 1.0625; --body-d: 1.1875; --body-w: 500; --body-lh: 1.6;  --body-ls: 0em;
+  --small-m: 0.9375; --small-d: 0.9375; --small-w: 600; --small-lh: 1.45; --small-ls: 0.005em;
+  --button-m: 1.0625; --button-d: 1.0625; --button-w: 700; --button-lh: 1.2; --button-ls: 0.005em;
+  --menu-m: 1;    --menu-d: 1.0625; --menu-w: 600;  --menu-lh: 1.2;   --menu-ls: 0.005em;
+
+  /* Fluid size from phone to desktop, then multiplied by the text scales. */
+  --fluid: calc((100vw - 20rem) / 70);  /* 0 at 320px, 1rem-unit slope at 1440px */
+  --fs-title: calc(clamp(var(--title-m) * 1rem, var(--title-m) * 1rem + (var(--title-d) - var(--title-m)) * var(--fluid), var(--title-d) * 1rem) * var(--s));
+  --fs-h1: calc(clamp(var(--h1-m) * 1rem, var(--h1-m) * 1rem + (var(--h1-d) - var(--h1-m)) * var(--fluid), var(--h1-d) * 1rem) * var(--s));
+  --fs-h2: calc(clamp(var(--h2-m) * 1rem, var(--h2-m) * 1rem + (var(--h2-d) - var(--h2-m)) * var(--fluid), var(--h2-d) * 1rem) * var(--s));
+  --fs-body: calc(clamp(var(--body-m) * 1rem, var(--body-m) * 1rem + (var(--body-d) - var(--body-m)) * var(--fluid), var(--body-d) * 1rem) * var(--s));
+  --fs-small: calc(clamp(var(--small-m) * 1rem, var(--small-m) * 1rem + (var(--small-d) - var(--small-m)) * var(--fluid), var(--small-d) * 1rem) * var(--s));
+  --fs-button: calc(clamp(var(--button-m) * 1rem, var(--button-m) * 1rem + (var(--button-d) - var(--button-m)) * var(--fluid), var(--button-d) * 1rem) * var(--s));
+  --fs-menu: calc(clamp(var(--menu-m) * 1rem, var(--menu-m) * 1rem + (var(--menu-d) - var(--menu-m)) * var(--fluid), var(--menu-d) * 1rem) * var(--s));
+
+  /* Space */
+  --space-k: 1;  /* compact 0.82, normal 1, roomy 1.22 */
+  --sp-1: calc(0.25rem * var(--space-k));
+  --sp-2: calc(0.5rem * var(--space-k));
+  --sp-3: calc(0.75rem * var(--space-k));
+  --sp-4: calc(1rem * var(--space-k));
+  --sp-5: calc(1.5rem * var(--space-k));
+  --sp-6: calc(2rem * var(--space-k));
+  --sp-7: calc(3rem * var(--space-k));
+  --sp-8: calc(4.5rem * var(--space-k));
+  --sp-9: calc(7rem * var(--space-k));
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --measure: 38rem;
+  --page-max: 90rem;
+
+  /* Shape and motion */
+  --radius-btn: 14px;
+  --radius-sheet: 22px;
+  --radius-field: 10px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #012C4C;
+  --surface: #01406D;
+  --feature: #01294A;
+  --text: #F5FEFE;
+  --text-soft: #B6D3DE;
+  --light: #FF7A0F;
+  --on-light: #01294A;
+  --control-line: #01B4BA;
+  --focus: #01B4BA;
+  --good: #5FD39A;
+  --bad: #FF8A80;
+  --on-feature: #FFFFFF;
+  --on-feature-soft: #C9D3F0;
+  --secondary: #01B4BA;
+  --on-secondary: #01294A;
+  --logo: var(--light);
+  --seq-1: #5A4200; --seq-2: #8A6600; --seq-3: #B98A00; --seq-4: #E6A800; --seq-5: #FFC933;
+  --seq-none: #01406D;
+  --chart-mark: #FFB800;
+  --chart-mark-soft: #8A6600;
+  --chart-grid: color-mix(in srgb, #E5E8EF 12%, transparent);
+  --scrim: color-mix(in srgb, #001A2E 70%, transparent);
+}

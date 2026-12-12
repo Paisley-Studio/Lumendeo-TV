@@ -1,0 +1,66 @@
+/* The player is always dark, whatever the site theme. */
+.watch-page { background: var(--player-bg); color: var(--player-text); min-height: 100svh; }
+.watch-page .site-header { background: transparent; position: absolute; inset: 0 0 auto; }
+.watch-page .brand-name, .watch-page .icon-btn { color: var(--player-text); }
+.watch-page .brand-mark { background: var(--light); }
+
+.player {
+  position: relative; width: 100%; background: transparent;
+  height: 100svh; display: grid; place-items: center; overflow: hidden;
+  --pc: var(--player-text);
+}
+.player video { width: 100%; height: 100%; object-fit: contain; background: var(--player-bg); }
+.player:fullscreen { height: 100vh; }
+.player-ui {
+  position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto;
+  color: var(--pc); transition: opacity 220ms; pointer-events: none;
+}
+.player-ui > * { pointer-events: auto; }
+.player.is-idle .player-ui { opacity: 0; cursor: none; }
+.player.is-idle .player-ui > * { pointer-events: none; }
+.player-top {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: max(var(--sp-4), env(safe-area-inset-top)) max(var(--sp-4), env(safe-area-inset-right)) var(--sp-6) max(var(--sp-4), env(safe-area-inset-left));
+  background: linear-gradient(var(--scrim), transparent);
+}
+.player-top h1 { font-size: calc(var(--fs-body) * 1.15); flex: 1; }
+.player-center { display: grid; place-items: center; pointer-events: none; }
+.player-center .big {
+  pointer-events: auto; width: 84px; height: 84px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  background: var(--light); color: var(--on-light); cursor: pointer;
+}
+.player-center .big .icon { width: 36px; height: 36px; }
+.player-bar {
+  display: grid; gap: var(--sp-2);
+  padding: var(--sp-6) max(var(--sp-4), env(safe-area-inset-right)) max(var(--sp-4), env(safe-area-inset-bottom)) max(var(--sp-4), env(safe-area-inset-left));
+  background: linear-gradient(transparent, var(--scrim));
+}
+.player-row { display: flex; align-items: center; gap: var(--sp-2); }
+.player-row .spacer { flex: 1; }
+.pbtn {
+  display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 0.6rem; border-radius: 10px;
+  border: 0; background: transparent; color: var(--pc); cursor: pointer; font-weight: 700; font-size: var(--fs-small);
+}
+.pbtn:hover { background: color-mix(in srgb, var(--player-text) 14%, transparent); }
+.pbtn:focus-visible { outline: 3px solid var(--light); outline-offset: 0; }
+.pbtn .icon { width: 24px; height: 24px; }
+.time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: var(--fs-small); white-space: nowrap; }
+.scrub { position: relative; height: 28px; display: grid; align-items: center; cursor: pointer; touch-action: none; }
+.scrub-track { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--player-text) 26%, transparent); position: relative; overflow: hidden; }
+.scrub-buf, .scrub-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; }
+.scrub-buf { background: color-mix(in srgb, var(--player-text) 30%, transparent); }
+.scrub-fill { background: var(--light); }
+.scrub-knob { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--light); }
+.scrub:focus-visible { outline: 3px solid var(--light); border-radius: 6px; }
+.player-message {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: var(--sp-6); text-align: center;
+  background: var(--player-bg);
+}
+.player-message > div { display: grid; gap: var(--sp-4); justify-items: center; max-width: 30rem; }
+.player-toast {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--scrim);
+  padding: 0.6rem 1rem; border-radius: 10px; font-weight: 700; pointer-events: none;
+}
+.speed-menu { background: var(--player-bg); color: var(--player-text); border-color: color-mix(in srgb, var(--player-text) 20%, transparent); }
+.speed-menu button.row:hover, .speed-menu button.row[aria-checked="true"] { background: color-mix(in srgb, var(--player-text) 12%, transparent); }
+.watch-page :focus-visible { outline-color: var(--light); }

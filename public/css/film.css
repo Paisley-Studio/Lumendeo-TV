@@ -1,0 +1,5 @@
+/* Film page reuses the hero and story from home.css. */
+.crumbs { padding-top: var(--sp-4); font-size: var(--fs-small); font-weight: 700; }
+.crumbs a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+.unavailable { padding-block: var(--sp-9); display: grid; gap: var(--sp-4); justify-items: start; }

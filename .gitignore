@@ -1,0 +1,60 @@
+# Secrets — never commit
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+lumendeo-tv*.json
+/*.json.key
+*.pem
+*.key
+
+# Databases, logs, media
+*.sqlite3
+*.db
+*.log
+firebase-debug*.log
+firestore-debug*.log
+ui-debug*.log
+media/
+videos/
+*.mp4
+*.mov
+*.mkv
+
+# Design notes and screenshots dropped in the project root
+/*.png
+/*.jpg
+/*.jpeg
+
+# Build and tooling
+node_modules/
+.wrangler/
+dist/
+.cache/
+scripts/.work/
+screenshots/
+lighthouse/
+.DS_Store
+Thumbs.db
+
+# Nested, separately-versioned app (has its own repo and an untracked service-account key)
+PAMELA-WEB-APP/
+
+# More key and credential formats
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*.ppk
+credentials*.json
+client_secret*.json
+.npmrc
+.netrc
+
+# Local tool state
+.claude/settings.local.json

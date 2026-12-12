@@ -1,0 +1,32 @@
+.checkout-film { display: flex; gap: var(--sp-4); align-items: center; }
+.checkout-film img { width: 96px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; flex: none; }
+.checkout-film strong { display: block; line-height: 1.25; }
+.checkout-price { font-weight: 700; color: var(--text-soft); font-size: var(--fs-small); }
+.checkout-form { display: grid; gap: var(--sp-4); }
+.or-row { display: flex; align-items: center; gap: var(--sp-3); color: var(--text-soft); font-size: var(--fs-small); font-weight: 700; }
+.or-row::before, .or-row::after { content: ""; flex: 1; border-top: 1px solid var(--hairline); }
+.alt-methods { display: grid; gap: var(--sp-3); }
+.promo-toggle { justify-self: start; background: none; border: 0; padding: 0.6rem 0; min-height: 44px; font-weight: 700; text-decoration: underline; cursor: pointer; color: var(--text); }
+.secure-note { display: flex; gap: 0.5rem; align-items: center; color: var(--text-soft); font-size: var(--fs-small); font-weight: 600; }
+
+/* Waiting for M-PESA: the disc fills like a rising sun over 180 s. */
+.sun { display: grid; justify-items: center; gap: var(--sp-4); text-align: center; padding-block: var(--sp-3); }
+.sun-disc { position: relative; width: min(13rem, 56vw); aspect-ratio: 1; }
+.sun-disc svg { width: 100%; height: 100%; overflow: visible; }
+.sun-outline { fill: none; stroke: var(--light); stroke-width: 3; }
+.sun-fill { fill: var(--light); }
+.sun-count {
+  position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700;
+  font-size: calc(var(--fs-h2) * 1.1); font-variant-numeric: tabular-nums; color: var(--text);
+}
+.sun-count.is-on-light { color: var(--on-light); }
+.sun h3 { font-size: calc(var(--fs-body) * 1.25); }
+.steps { display: grid; gap: var(--sp-2); text-align: left; counter-reset: step; width: 100%; max-width: 22rem; }
+.steps li { display: flex; gap: var(--sp-3); align-items: baseline; font-weight: 600; }
+.steps li::before {
+  counter-increment: step; content: counter(step); flex: none; display: grid; place-items: center;
+  width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--wash); font-weight: 700; font-size: 0.85em;
+}
+
+.after-pay { display: grid; gap: var(--sp-4); }
+.county-picker { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
