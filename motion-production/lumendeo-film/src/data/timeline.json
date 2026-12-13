@@ -1,0 +1,223 @@
+{
+  "fps": 30,
+  "totalFrames": 3011,
+  "seconds": 100.37,
+  "scenes": [
+    {
+      "id": "opening",
+      "title": "When life gets heavy",
+      "from": 0,
+      "durationInFrames": 414
+    },
+    {
+      "id": "family",
+      "title": "Make your weekends mean something",
+      "from": 414,
+      "durationInFrames": 371
+    },
+    {
+      "id": "together",
+      "title": "The moments that matter",
+      "from": 785,
+      "durationInFrames": 285
+    },
+    {
+      "id": "montage",
+      "title": "The power of an impactful story",
+      "from": 1070,
+      "durationInFrames": 485
+    },
+    {
+      "id": "brand",
+      "title": "Meet LumenDeo TV",
+      "from": 1555,
+      "durationInFrames": 686
+    },
+    {
+      "id": "finale",
+      "title": "The final experience",
+      "from": 2241,
+      "durationInFrames": 770
+    }
+  ],
+  "lines": [
+    {
+      "id": "vo01",
+      "scene": "opening",
+      "text": "Sometimes, life gets heavy.",
+      "file": "audio/vo/vo01.wav",
+      "from": 78,
+      "durationInFrames": 60
+    },
+    {
+      "id": "vo02",
+      "scene": "opening",
+      "text": "Your faith feels distant. Your spirit needs encouragement.",
+      "file": "audio/vo/vo02.wav",
+      "from": 155,
+      "durationInFrames": 111
+    },
+    {
+      "id": "vo03",
+      "scene": "opening",
+      "text": "And sometimes, all you need is a reminder that hope is never lost.",
+      "file": "audio/vo/vo03.wav",
+      "from": 278,
+      "durationInFrames": 112
+    },
+    {
+      "id": "vo04",
+      "scene": "family",
+      "text": "Perhaps you're looking for the perfect weekend evening.",
+      "file": "audio/vo/vo04.wav",
+      "from": 429,
+      "durationInFrames": 73
+    },
+    {
+      "id": "vo05",
+      "scene": "family",
+      "text": "Something beautiful to share with your family.",
+      "file": "audio/vo/vo05.wav",
+      "from": 511,
+      "durationInFrames": 64
+    },
+    {
+      "id": "vo06",
+      "scene": "family",
+      "text": "A story that brings everyone closer, sparks meaningful conversations, and creates memories that last.",
+      "file": "audio/vo/vo06.wav",
+      "from": 584,
+      "durationInFrames": 183
+    },
+    {
+      "id": "vo07",
+      "scene": "together",
+      "text": "Or perhaps it's simply time to slow down, unwind, and enjoy something that feeds more than just your eyes.",
+      "file": "audio/vo/vo07.wav",
+      "from": 803,
+      "durationInFrames": 179
+    },
+    {
+      "id": "vo08",
+      "scene": "montage",
+      "text": "Because a truly great Christian movie does more than entertain.",
+      "file": "audio/vo/vo08.wav",
+      "from": 1094,
+      "durationInFrames": 92
+    },
+    {
+      "id": "vo09",
+      "scene": "montage",
+      "text": "It can stir your heart, challenge your perspective, strengthen your faith, and remind you of the beauty of God's grace.",
+      "file": "audio/vo/vo09.wav",
+      "from": 1194,
+      "durationInFrames": 201
+    },
+    {
+      "id": "vo10",
+      "scene": "montage",
+      "text": "Sometimes, one story is all it takes to reignite something within you.",
+      "file": "audio/vo/vo10.wav",
+      "from": 1407,
+      "durationInFrames": 121
+    },
+    {
+      "id": "vo11",
+      "scene": "brand",
+      "text": "And that's exactly why we bring you LumenDeo TV.",
+      "file": "audio/vo/vo11.wav",
+      "from": 1588,
+      "durationInFrames": 109
+    },
+    {
+      "id": "vo12",
+      "scene": "brand",
+      "text": "A Christian movie streaming experience, bringing inspiring stories, powerful films and meaningful entertainment right to your screen.",
+      "file": "audio/vo/vo12.wav",
+      "from": 1709,
+      "durationInFrames": 215
+    },
+    {
+      "id": "vo13",
+      "scene": "brand",
+      "text": "Discover a world of stories that uplift, encourage, entertain and inspire.",
+      "file": "audio/vo/vo13.wav",
+      "from": 1933,
+      "durationInFrames": 141
+    },
+    {
+      "id": "vo14",
+      "scene": "brand",
+      "text": "With exciting monthly movie selections, there's always something worth looking forward to.",
+      "file": "audio/vo/vo14.wav",
+      "from": 2082,
+      "durationInFrames": 138
+    },
+    {
+      "id": "vo15",
+      "scene": "finale",
+      "text": "Whether you're restoring your faith, creating unforgettable family moments, or simply looking for entertainment with a deeper meaning...",
+      "file": "audio/vo/vo15.wav",
+      "from": 2250,
+      "durationInFrames": 206
+    },
+    {
+      "id": "vo16",
+      "scene": "finale",
+      "text": "There's a place for you here.",
+      "file": "audio/vo/vo16.wav",
+      "from": 2470,
+      "durationInFrames": 42
+    },
+    {
+      "id": "vo17",
+      "scene": "finale",
+      "text": "LumenDeo TV.",
+      "file": "audio/vo/vo17.wav",
+      "from": 2530,
+      "durationInFrames": 47
+    },
+    {
+      "id": "vo18",
+      "scene": "finale",
+      "text": "Stories that move you. Faith that inspires. Entertainment that means something.",
+      "file": "audio/vo/vo18.wav",
+      "from": 2595,
+      "durationInFrames": 165
+    },
+    {
+      "id": "vo19",
+      "scene": "finale",
+      "text": "Discover your next favourite story at lumendeo.tv.",
+      "file": "audio/vo/vo19.wav",
+      "from": 2775,
+      "durationInFrames": 122
+    }
+  ],
+  "cues": {
+    "beamOn": 30,
+    "firstWord": 78,
+    "lightSweep": 414,
+    "familyWarm": 426,
+    "together": 785,
+    "throughTheScreen": 1070,
+    "montageBuild": 1194,
+    "wordFaith": 1319,
+    "wordCourage": 1402,
+    "wordHope": 1461,
+    "wordRedemption": 1531,
+    "darkness": 1555,
+    "screenOn": 1585,
+    "meetTitle": 1648,
+    "posterWall": 1709,
+    "interface": 1933,
+    "reimagined": 2082,
+    "finale": 2241,
+    "peak": 2461,
+    "pullBack": 2512,
+    "logoForm": 2509,
+    "logoLand": 2536,
+    "endCard": 2595,
+    "url": 2836
+  }
+}

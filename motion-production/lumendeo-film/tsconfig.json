@@ -13,5 +13,6 @@
     "noUnusedLocals": true,
     "resolveJsonModule": true
   },
-  "exclude": ["remotion.config.ts"]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "remotion.config.ts", "public", "out", "render", "voiceover", "scripts"]
 }

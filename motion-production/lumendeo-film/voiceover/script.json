@@ -1,0 +1,122 @@
+{
+  "_note": "Narration script. 'text' is what the narrator reads. 'say' is an optional pronunciation hint for the scratch text-to-speech voice only. File names are the contract: record the final voiceover as public/audio/vo/<id>.wav (or .mp3) and run npm run timeline.",
+  "lines": [
+    {
+      "id": "vo01",
+      "scene": "opening",
+      "text": "Sometimes, life gets heavy.",
+      "pauseAfter": 0.55
+    },
+    {
+      "id": "vo02",
+      "scene": "opening",
+      "text": "Your faith feels distant. Your spirit needs encouragement.",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "vo03",
+      "scene": "opening",
+      "text": "And sometimes, all you need is a reminder that hope is never lost.",
+      "pauseAfter": 0.6
+    },
+    {
+      "id": "vo04",
+      "scene": "family",
+      "text": "Perhaps you're looking for the perfect weekend evening.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "vo05",
+      "scene": "family",
+      "text": "Something beautiful to share with your family.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "vo06",
+      "scene": "family",
+      "text": "A story that brings everyone closer, sparks meaningful conversations, and creates memories that last.",
+      "pauseAfter": 0.5
+    },
+    {
+      "id": "vo07",
+      "scene": "together",
+      "text": "Or perhaps it's simply time to slow down, unwind, and enjoy something that feeds more than just your eyes.",
+      "pauseAfter": 0.5
+    },
+    {
+      "id": "vo08",
+      "scene": "montage",
+      "text": "Because a truly great Christian movie does more than entertain.",
+      "pauseAfter": 0.25
+    },
+    {
+      "id": "vo09",
+      "scene": "montage",
+      "text": "It can stir your heart, challenge your perspective, strengthen your faith, and remind you of the beauty of God's grace.",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "vo10",
+      "scene": "montage",
+      "text": "Sometimes, one story is all it takes to reignite something within you.",
+      "pauseAfter": 0.7
+    },
+    {
+      "id": "vo11",
+      "scene": "brand",
+      "text": "And that's exactly why we bring you LumenDeo TV.",
+      "say": "And that's exactly why we bring you, Lumen Day-oh, T V.",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "vo12",
+      "scene": "brand",
+      "text": "A Christian movie streaming experience, bringing inspiring stories, powerful films and meaningful entertainment right to your screen.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "vo13",
+      "scene": "brand",
+      "text": "Discover a world of stories that uplift, encourage, entertain and inspire.",
+      "pauseAfter": 0.25
+    },
+    {
+      "id": "vo14",
+      "scene": "brand",
+      "text": "With exciting monthly movie selections, there's always something worth looking forward to.",
+      "pauseAfter": 0.5
+    },
+    {
+      "id": "vo15",
+      "scene": "finale",
+      "text": "Whether you're restoring your faith, creating unforgettable family moments, or simply looking for entertainment with a deeper meaning...",
+      "pauseAfter": 0.45
+    },
+    {
+      "id": "vo16",
+      "scene": "finale",
+      "text": "There's a place for you here.",
+      "pauseAfter": 0.6
+    },
+    {
+      "id": "vo17",
+      "scene": "finale",
+      "text": "LumenDeo TV.",
+      "say": "Lumen Day-oh, T V.",
+      "pauseAfter": 0.6
+    },
+    {
+      "id": "vo18",
+      "scene": "finale",
+      "text": "Stories that move you. Faith that inspires. Entertainment that means something.",
+      "pauseAfter": 0.5
+    },
+    {
+      "id": "vo19",
+      "scene": "finale",
+      "text": "Discover your next favourite story at lumendeo.tv.",
+      "say": "Discover your next favourite story at, lumen day-oh, dot T V.",
+      "pauseAfter": 0
+    }
+  ]
+}
