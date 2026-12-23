@@ -31,6 +31,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # to reuse finished shots from an earlier run
 
 concurrency:
   group: render-lumendeo-film-${{ github.ref }}
@@ -95,29 +96,70 @@ jobs:
         with:
           sparse-checkout: ${{ env.PROJECT }}
           persist-credentials: false
+      - name: Look for this shot in the cache
+        id: done
+        if: env.MODE == 'film'
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PROJECT }}/public/shots/${{ matrix.shot }}.mp4
+          key: shot-${{ matrix.shot }}-${{ inputs.shot_size || '1280x720' }}-${{ hashFiles('motion-production/lumendeo-film/blender/**', 'motion-production/lumendeo-film/assets/**', 'motion-production/lumendeo-film/src/data/timeline.json') }}
+      - name: Can run 51321458235 supply it (same scenes, size and timing)?
+        id: same
+        if: env.MODE == 'film' && steps.done.outputs.cache-hit != 'true' && (inputs.shot_size || '1280x720') == '1280x720'
+        run: |
+          t() { git rev-parse "HEAD:$PROJECT/$1"; }
+          if [ "$(t blender) $(t src/data) $(t assets)" = "dd25a83931149000d94deb6e75dd8a52300d6c01 43c6850efb6271996bebc60e2b7e69807d2b4117 6d317a2017161436c72cdf8fc7d378cc877fc6fe" ]; then echo yes=1 >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/download-artifact@v4
+        if: steps.same.outputs.yes == '1'
+        continue-on-error: true
+        with:
+          name: shot-${{ matrix.shot }}
+          path: ${{ env.PROJECT }}/work/reuse
+          run-id: 51321458235
+          github-token: ${{ github.token }}
+      - name: Decide
+        id: need
+        run: |
+          mkdir -p public/shots work/reuse
+          find work/reuse -name "${{ matrix.shot }}.mp4" -exec mv {} public/shots/ \;
+          if [ -s "public/shots/${{ matrix.shot }}.mp4" ]; then echo "already rendered"; else echo render=1 >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
+        if: steps.need.outputs.render == '1'
         with:
           python-version: '3.12'
       - uses: actions/cache/restore@v4
+        if: steps.need.outputs.render == '1'
         with:
           path: ${{ env.PROJECT }}/.tools/blender
           key: ${{ env.BLENDER }}
           fail-on-cache-miss: true
       - name: Install a software GPU
-        timeout-minutes: 12
+        if: steps.need.outputs.render == '1'
+        timeout-minutes: 30
         run: |
-          apt() { sudo timeout 240 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o DPkg::Lock::Timeout=60 "$@"; }
-          apt update -qq || apt update -qq
-          apt install -y -qq xvfb libgl1-mesa-dri libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 ffmpeg
-          pip install -q pillow numpy
+          sudo rm -f /var/lib/man-db/auto-update   # skips a slow manual-page rebuild
+          ok=
+          for try in 1 2 3 4 5; do
+            if sudo timeout -k 10 300 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o DPkg::Lock::Timeout=60 update -qq &&
+               sudo timeout -k 10 300 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o DPkg::Lock::Timeout=60 install -y -qq xvfb xauth libgl1-mesa-dri libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 ffmpeg; then ok=1; break; fi
+            echo "::warning::package install attempt $try failed, trying again from the main Ubuntu server"
+            sudo dpkg --configure -a || true
+            sudo sed -i 's#http://azure.archive.ubuntu.com#http://archive.ubuntu.com#g' /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            sleep 10
+          done
+          [ -n "$ok" ]
+          pip install -q --retries 10 pillow numpy
       - uses: actions/cache/restore@v4
+        if: steps.need.outputs.render == '1'
         with:
           path: ${{ env.PROJECT }}/work/assets
           key: film-assets-${{ hashFiles('motion-production/lumendeo-film/scripts/fetch_*.py') }}
           fail-on-cache-miss: true
       - name: Prepare motion capture
+        if: steps.need.outputs.render == '1'
         run: .tools/blender/blender -b --python-exit-code 1 -P blender/cache_clip.py -- $(ls work/assets/clips | sed 's/\.fbx$//')
       - name: Render
+        if: steps.need.outputs.render == '1'
         env:
           SHOT: ${{ matrix.shot }}
           SIZE: ${{ inputs.shot_size || '1280x720' }}
@@ -131,7 +173,7 @@ jobs:
             ${{ env.PROJECT }}/public/shots/${{ matrix.shot }}.mp4
             ${{ env.PROJECT }}/work/stills/${{ matrix.shot }}/*.jpg
           if-no-files-found: error
-          retention-days: 2
+          retention-days: 14
           compression-level: 0
 
   film:
@@ -153,12 +195,20 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: shot-*
-          path: ${{ env.PROJECT }}/public/shots
+          path: ${{ env.PROJECT }}/work/shots
           merge-multiple: true
+      - name: Put the shots in place and check every one
+        run: |
+          mkdir -p public/shots
+          find work/shots -name '*.mp4' -exec mv {} public/shots/ \;
+          npm ci --no-audit --no-fund || npm ci --no-audit --no-fund
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/bash\ncd "%s" && exec npx remotion ffprobe "$@"\n' "$PWD" > "$RUNNER_TEMP/bin/ffprobe"
+          chmod +x "$RUNNER_TEMP/bin/ffprobe"
+          PATH="$RUNNER_TEMP/bin:$PATH" python3 scripts/check_shots.py
       - name: Install
         run: |
-          npm ci --no-audit --no-fund
-          npx remotion browser ensure
+          npx remotion browser ensure || npx remotion browser ensure
           npx tsc --noEmit
       - name: Render
         env:
