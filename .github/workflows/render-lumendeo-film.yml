@@ -1,0 +1,161 @@
+# Renders the LumenDeo TV commercial: Blender shots in parallel, then the Remotion edit.
+#
+# Security: sparse checkout means runners only ever receive motion-production/lumendeo-film, never the application,
+# its configuration or its data. Read-only token, no repository secrets. The final artifact holds only the MP4.
+#
+# Run it: GitHub > Actions > "Render LumenDeo film" > Run workflow.
+name: Render LumenDeo film
+
+# A push only runs the cheap test (two stills per shot). Full films are always started by hand.
+on:
+  push:
+    branches: [main, film/blender-reboot]
+    paths: ['motion-production/lumendeo-film/blender/**', '.github/workflows/render-lumendeo-film.yml']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'test = two stills per shot, to check picture and speed. film = the whole commercial.'
+        type: choice
+        options: ['test', 'film']
+        default: 'test'
+      quality:
+        description: '1080p, or a 3840x2160 master (type and logo are native 4K; 3D shots are scaled up from the size below)'
+        type: choice
+        options: ['1080p', '4k']
+        default: '1080p'
+      shot_size:
+        description: 'Size of the 3D shots. Runners have no GPU, so larger sizes take much longer.'
+        type: choice
+        options: ['1280x720', '1920x1080']
+        default: '1280x720'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-lumendeo-film-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PROJECT: motion-production/lumendeo-film
+  BLENDER: blender-4.5.9-linux-x64
+  MODE: ${{ inputs.mode || 'test' }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: motion-production/lumendeo-film
+
+jobs:
+  assets:
+    name: Characters, motion capture and props
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ${{ env.PROJECT }}
+          persist-credentials: false
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: ${{ env.PROJECT }}/work/assets
+          key: film-assets-${{ hashFiles('motion-production/lumendeo-film/scripts/fetch_*.py') }}
+      - name: Fetch
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # read-only; only avoids the anonymous API rate limit
+        run: pip install -q pillow && python scripts/fetch_assets.py all && python scripts/fetch_props.py
+
+  shots:
+    needs: assets
+    name: Shot ${{ matrix.shot }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shot: [1A, 1B, 1C, 1D, 2A, 2B, 2C, 2D, 3A, 3B, 3C, 3D, 3E, 4A, 4B, 4C, 4D, 4E, 5A, 5B, 5C, 6A, 6B, 6C, 6D, 6E, 6F, 6G]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ${{ env.PROJECT }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Blender and a software GPU
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 ffmpeg
+          pip install -q pillow numpy
+          mkdir -p .tools && cd .tools
+          curl -sfLO "https://download.blender.org/release/Blender4.5/$BLENDER.tar.xz"
+          curl -sfL https://download.blender.org/release/Blender4.5/blender-4.5.9.sha256 | grep "$BLENDER.tar.xz" | sha256sum -c -
+          tar xf "$BLENDER.tar.xz" && rm "$BLENDER.tar.xz" && mv "$BLENDER" blender
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.PROJECT }}/work/assets
+          key: film-assets-${{ hashFiles('motion-production/lumendeo-film/scripts/fetch_*.py') }}
+          fail-on-cache-miss: true
+      - name: Prepare motion capture
+        run: .tools/blender/blender -b --python-exit-code 1 -P blender/cache_clip.py -- $(ls work/assets/clips | sed 's/\.fbx$//')
+      - name: Render
+        env:
+          SHOT: ${{ matrix.shot }}
+          SIZE: ${{ inputs.shot_size || '1280x720' }}
+        run: |
+          xvfb-run -a .tools/blender/blender -b --python-exit-code 1 -P "blender/scene${SHOT:0:1}.py" -- "$SHOT" "$SIZE" "$([ "$MODE" = film ] && echo all || echo 12,30)"
+          if [ "$MODE" = film ]; then python scripts/encode.py "$SHOT"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shot-${{ matrix.shot }}
+          path: |
+            ${{ env.PROJECT }}/public/shots/${{ matrix.shot }}.mp4
+            ${{ env.PROJECT }}/work/stills/${{ matrix.shot }}/*.jpg
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+
+  film:
+    name: Edit, titles, sound and master
+    needs: shots
+    if: inputs.mode == 'film'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ${{ env.PROJECT }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ env.PROJECT }}/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shot-*
+          path: ${{ env.PROJECT }}/public/shots
+          merge-multiple: true
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+          npx tsc --noEmit
+      - name: Render
+        env:
+          QUALITY: ${{ inputs.quality }}
+        run: npm run "render:$QUALITY"
+      - name: Check the file
+        env:
+          QUALITY: ${{ inputs.quality }}
+        run: npx remotion ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate:format=duration -of compact "out/lumendeo-$QUALITY.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumendeo-tv-${{ inputs.quality }}
+          path: ${{ env.PROJECT }}/out/lumendeo-${{ inputs.quality }}.mp4
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

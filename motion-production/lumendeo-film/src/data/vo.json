@@ -1,0 +1,87 @@
+{
+ "01-wait": {
+  "scene": 1,
+  "seconds": 0.572,
+  "source": "kokoro"
+ },
+ "02-scrolling": {
+  "scene": 1,
+  "seconds": 3.687,
+  "source": "kokoro"
+ },
+ "03-meant": {
+  "scene": 1,
+  "seconds": 2.421,
+  "source": "kokoro"
+ },
+ "04-another": {
+  "scene": 2,
+  "seconds": 4.001,
+  "source": "kokoro"
+ },
+ "05-been-there": {
+  "scene": 2,
+  "seconds": 1.078,
+  "source": "kokoro"
+ },
+ "06-maybe": {
+  "scene": 2,
+  "seconds": 5.109,
+  "source": "kokoro"
+ },
+ "07-something": {
+  "scene": 3,
+  "seconds": 4.812,
+  "source": "kokoro"
+ },
+ "08-courage": {
+  "scene": 4,
+  "seconds": 5.471,
+  "source": "kokoro"
+ },
+ "09-believe": {
+  "scene": 4,
+  "seconds": 5.094,
+  "source": "kokoro"
+ },
+ "10-ordinary": {
+  "scene": 5,
+  "seconds": 1.506,
+  "source": "kokoro"
+ },
+ "11-meet": {
+  "scene": 5,
+  "seconds": 1.451,
+  "source": "kokoro"
+ },
+ "12-destination": {
+  "scene": 5,
+  "seconds": 7.137,
+  "source": "kokoro"
+ },
+ "13-whether": {
+  "scene": 6,
+  "seconds": 5.5,
+  "source": "kokoro"
+ },
+ "14-waiting": {
+  "scene": 6,
+  "seconds": 1.791,
+  "source": "kokoro"
+ },
+ "15-dont": {
+  "scene": 6,
+  "seconds": 3.925,
+  "source": "kokoro"
+ },
+ "16-signoff": {
+  "scene": 6,
+  "seconds": 3.183,
+  "source": "kokoro"
+ },
+ "17-url": {
+  "scene": 6,
+  "seconds": 2.395,
+  "source": "kokoro"
+ }
+}

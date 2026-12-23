@@ -1,0 +1,161 @@
+{
+  "note": "One entry per performance. 'speed' shapes pace, 'gain' shapes level (dB), 'gapAfter' is the pause in seconds. Drop a licensed recording at voiceover/final/<id>.wav to replace any line.",
+  "lines": [
+    {
+      "id": "01-wait",
+      "scene": 1,
+      "text": "Wait!",
+      "speed": 0.95,
+      "gain": 2,
+      "direction": "A friendly record-scratch. Playful, not angry."
+    },
+    {
+      "id": "02-scrolling",
+      "scene": 1,
+      "text": "Before you spend another weekend scrolling through things you'll forget by Monday...",
+      "speed": 1.2,
+      "gain": 0,
+      "direction": "Quick, wry, knowing."
+    },
+    {
+      "id": "03-meant",
+      "scene": 1,
+      "text": "What if your next movie night actually meant something?",
+      "speed": 1.08,
+      "gain": 0,
+      "direction": "Lean in. Lift on 'meant'."
+    },
+    {
+      "id": "04-another",
+      "scene": 2,
+      "text": "Another weekend? Another movie night? And still searching for something worth watching?",
+      "speed": 1.22,
+      "gain": 0,
+      "direction": "Mock disbelief, building."
+    },
+    {
+      "id": "05-been-there",
+      "scene": 2,
+      "text": "Yeah. We've all been there.",
+      "speed": 1.05,
+      "gain": -1,
+      "direction": "Dry. A smile in the voice.",
+      "blend": {
+        "am_fenrir": 0.35,
+        "am_puck": 0.65
+      }
+    },
+    {
+      "id": "06-maybe",
+      "scene": 2,
+      "text": "Maybe it's time for a little more excitement. A little more inspiration. A little more togetherness.",
+      "speed": 1.18,
+      "gain": 0,
+      "direction": "Warm, stepping up each time."
+    },
+    {
+      "id": "07-something",
+      "scene": 3,
+      "text": "Something that makes you laugh, gets you thinking, touches your heart, and leaves you with something beautiful.",
+      "speed": 1.18,
+      "gain": 0,
+      "direction": "Momentum, softening on 'beautiful'."
+    },
+    {
+      "id": "08-courage",
+      "scene": 4,
+      "text": "Stories of extraordinary courage. Unshakable faith. Second chances. Love. Redemption.",
+      "speed": 1.06,
+      "gain": 1,
+      "direction": "Trailer voice. Each phrase lands on a cut."
+    },
+    {
+      "id": "09-believe",
+      "scene": 4,
+      "text": "Stories that remind us that even in our darkest moments, there is always a reason to believe.",
+      "speed": 1.16,
+      "gain": -1,
+      "direction": "Intimate, then rising.",
+      "blend": {
+        "am_fenrir": 0.35,
+        "am_puck": 0.65
+      }
+    },
+    {
+      "id": "10-ordinary",
+      "scene": 5,
+      "text": "So why settle for ordinary?",
+      "speed": 1.02,
+      "gain": 1,
+      "direction": "A dare."
+    },
+    {
+      "id": "11-meet",
+      "scene": 5,
+      "text": "Meet Loomen Dayo T V!",
+      "display": "Meet LumenDeo TV!",
+      "speed": 1.0,
+      "gain": 2.5,
+      "direction": "The biggest line in the film."
+    },
+    {
+      "id": "12-destination",
+      "scene": 5,
+      "text": "Your destination for inspiring Christian movies, exciting monthly selections, and entertainment that brings something meaningful to every screen.",
+      "speed": 1.24,
+      "gain": 0,
+      "direction": "Proud, bright, moving."
+    },
+    {
+      "id": "13-whether",
+      "scene": 6,
+      "text": "Whether it's your next family movie night, a quiet evening for yourself, or a story that speaks straight to your soul...",
+      "speed": 1.22,
+      "gain": 0,
+      "direction": "Easy and warm.",
+      "blend": {
+        "am_fenrir": 0.35,
+        "am_puck": 0.65
+      }
+    },
+    {
+      "id": "14-waiting",
+      "scene": 6,
+      "text": "Loomen Dayo has something waiting for you.",
+      "display": "LumenDeo has something waiting for you.",
+      "speed": 1.1,
+      "gain": 0,
+      "direction": "An invitation.",
+      "blend": {
+        "am_fenrir": 0.35,
+        "am_puck": 0.65
+      }
+    },
+    {
+      "id": "15-dont",
+      "scene": 6,
+      "text": "Don't just watch another movie. Experience a story that stays with you.",
+      "speed": 1.12,
+      "gain": 0.5,
+      "direction": "Conviction, then warmth."
+    },
+    {
+      "id": "16-signoff",
+      "scene": 6,
+      "text": "Loomen Dayo T V. Your next great story starts here.",
+      "display": "LumenDeo TV. Your next great story starts here.",
+      "speed": 1.05,
+      "gain": 1,
+      "direction": "Signature read."
+    },
+    {
+      "id": "17-url",
+      "scene": 6,
+      "text": "Discover it now at loomen dayo dot T V.",
+      "display": "Discover it now at lumendeo.tv.",
+      "speed": 1.08,
+      "gain": 0,
+      "direction": "Clear and friendly."
+    }
+  ]
+}
