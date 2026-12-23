@@ -67,6 +67,19 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}   # read-only; only avoids the anonymous API rate limit
         run: pip install -q pillow && python scripts/fetch_assets.py all && python scripts/fetch_props.py
 
+      - uses: actions/cache@v4
+        id: blender
+        with:
+          path: ${{ env.PROJECT }}/.tools/blender
+          key: ${{ env.BLENDER }}
+      - name: Download Blender once for all shots
+        if: steps.blender.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .tools && cd .tools
+          curl --retry 5 --retry-all-errors -sfLO "https://download.blender.org/release/Blender4.5/$BLENDER.tar.xz"
+          curl --retry 5 --retry-all-errors -sfL https://download.blender.org/release/Blender4.5/blender-4.5.9.sha256 | grep "$BLENDER.tar.xz" | sha256sum -c -
+          tar xf "$BLENDER.tar.xz" && rm "$BLENDER.tar.xz" && mv "$BLENDER" blender
+
   shots:
     needs: assets
     name: Shot ${{ matrix.shot }}
@@ -85,15 +98,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install Blender and a software GPU
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.PROJECT }}/.tools/blender
+          key: ${{ env.BLENDER }}
+          fail-on-cache-miss: true
+      - name: Install a software GPU
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 ffmpeg
           pip install -q pillow numpy
-          mkdir -p .tools && cd .tools
-          curl -sfLO "https://download.blender.org/release/Blender4.5/$BLENDER.tar.xz"
-          curl -sfL https://download.blender.org/release/Blender4.5/blender-4.5.9.sha256 | grep "$BLENDER.tar.xz" | sha256sum -c -
-          tar xf "$BLENDER.tar.xz" && rm "$BLENDER.tar.xz" && mv "$BLENDER" blender
       - uses: actions/cache/restore@v4
         with:
           path: ${{ env.PROJECT }}/work/assets
