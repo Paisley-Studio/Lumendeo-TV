@@ -6,7 +6,7 @@
 # Run it: GitHub > Actions > "Render LumenDeo film" > Run workflow.
 name: Render LumenDeo film
 
-# A push only runs the cheap test (two stills per shot). Full films are always started by hand.
+# A push runs the cheap test (two stills per shot), unless its commit message contains [film]: then the 1080p film.
 on:
   push:
     branches: [main, film/blender-reboot]
@@ -39,7 +39,7 @@ concurrency:
 env:
   PROJECT: motion-production/lumendeo-film
   BLENDER: blender-4.5.9-linux-x64
-  MODE: ${{ inputs.mode || 'test' }}
+  MODE: ${{ (inputs.mode == 'film' || contains(github.event.head_commit.message, '[film]')) && 'film' || 'test' }}
 
 defaults:
   run:
@@ -104,9 +104,11 @@ jobs:
           key: ${{ env.BLENDER }}
           fail-on-cache-miss: true
       - name: Install a software GPU
+        timeout-minutes: 12
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 ffmpeg
+          apt() { sudo timeout 240 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o DPkg::Lock::Timeout=60 "$@"; }
+          apt update -qq || apt update -qq
+          apt install -y -qq xvfb libgl1-mesa-dri libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 ffmpeg
           pip install -q pillow numpy
       - uses: actions/cache/restore@v4
         with:
@@ -135,7 +137,7 @@ jobs:
   film:
     name: Edit, titles, sound and master
     needs: shots
-    if: inputs.mode == 'film'
+    if: inputs.mode == 'film' || contains(github.event.head_commit.message, '[film]')
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
@@ -160,16 +162,16 @@ jobs:
           npx tsc --noEmit
       - name: Render
         env:
-          QUALITY: ${{ inputs.quality }}
+          QUALITY: ${{ inputs.quality || '1080p' }}
         run: npm run "render:$QUALITY"
       - name: Check the file
         env:
-          QUALITY: ${{ inputs.quality }}
+          QUALITY: ${{ inputs.quality || '1080p' }}
         run: npx remotion ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate:format=duration -of compact "out/lumendeo-$QUALITY.mp4"
       - uses: actions/upload-artifact@v4
         with:
-          name: lumendeo-tv-${{ inputs.quality }}
-          path: ${{ env.PROJECT }}/out/lumendeo-${{ inputs.quality }}.mp4
+          name: lumendeo-tv-${{ inputs.quality || '1080p' }}
+          path: ${{ env.PROJECT }}/out/lumendeo-${{ inputs.quality || '1080p' }}.mp4
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
